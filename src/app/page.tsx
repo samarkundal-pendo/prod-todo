@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useTasks } from "@/lib/useTasks";
-import { getToday, getTasksForDate, getUnfinishedPastTasks } from "@/lib/storage";
+import { getToday, getTasksForDate, getUnfinishedPastTasks, getWeekDates } from "@/lib/storage";
 import { PRIORITY_ORDER, Priority, type Task } from "@/lib/types";
 import { QuickAdd } from "@/components/QuickAdd";
 import { PriorityLane } from "@/components/PriorityLane";
@@ -135,7 +135,31 @@ export default function Home() {
               Today
             </button>
             <button
-              onClick={() => setView("week")}
+              onClick={() => {
+                setView("week");
+                if (typeof pendo !== "undefined") {
+                  const weekDates = getWeekDates(today);
+                  const weekTasks = weekDates.flatMap((date) => getTasksForDate(tasks, date));
+                  const totalCompleted = weekTasks.filter((t) => t.completed).length;
+                  const totalTasks = weekTasks.length;
+                  const completionRate = totalTasks > 0 ? Math.round((totalCompleted / totalTasks) * 100) : 0;
+                  const daysWithTasks = weekDates.filter((date) => getTasksForDate(tasks, date).length > 0).length;
+                  const daysFullyCompleted = weekDates.filter((date) => {
+                    const dayTasks = getTasksForDate(tasks, date);
+                    return dayTasks.length > 0 && dayTasks.every((t) => t.completed);
+                  }).length;
+
+                  pendo.track("weekly_review_viewed", {
+                    totalCompleted,
+                    totalTasks,
+                    completionRate,
+                    daysWithTasks,
+                    daysFullyCompleted,
+                    weekStartDate: weekDates[0],
+                    weekEndDate: weekDates[6],
+                  });
+                }
+              }}
               className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                 view === "week"
                   ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-100"
