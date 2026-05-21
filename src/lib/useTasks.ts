@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Task, Priority } from "./types";
-import { loadTasks, saveTasks, generateId, getToday } from "./storage";
+import { loadTasks, saveTasks, generateId, getToday, getTasksForDate } from "./storage";
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -64,7 +64,7 @@ export function useTasks() {
           });
         }
       }
-      return prev.map((t) =>
+      const updated = prev.map((t) =>
         t.id === id
           ? {
               ...t,
@@ -73,6 +73,38 @@ export function useTasks() {
             }
           : t
       );
+
+      if (task && !task.completed && typeof pendo !== "undefined") {
+        const today = getToday();
+        const todayTasks = getTasksForDate(updated, today);
+        const allCompleted = todayTasks.length > 0 && todayTasks.every((t) => t.completed);
+        if (allCompleted) {
+          const completedTasks = todayTasks.filter((t) => t.completed);
+          const mustCount = completedTasks.filter((t) => t.priority === "must").length;
+          const shouldCount = completedTasks.filter((t) => t.priority === "should").length;
+          const couldCount = completedTasks.filter((t) => t.priority === "could").length;
+          const createdTimes = completedTasks.map((t) => new Date(t.createdAt).getTime());
+          const completedTimes = completedTasks
+            .map((t) => (t.completedAt ? new Date(t.completedAt).getTime() : 0))
+            .filter((t) => t > 0);
+          const firstTaskCreatedAt = new Date(Math.min(...createdTimes)).toISOString();
+          const lastCompletedAt = new Date(Math.max(...completedTimes)).toISOString();
+          const totalDurationMs = Math.max(...completedTimes) - Math.min(...createdTimes);
+
+          pendo.track("daily_tasks_all_completed", {
+            totalCompleted: completedTasks.length,
+            mustCount,
+            shouldCount,
+            couldCount,
+            date: today,
+            firstTaskCreatedAt,
+            lastCompletedAt,
+            totalDurationMs,
+          });
+        }
+      }
+
+      return updated;
     });
   }, []);
 
