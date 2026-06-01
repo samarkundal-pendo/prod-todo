@@ -93,7 +93,7 @@ export function useTasks() {
   }, []);
 
   const carryForward = useCallback(
-    (taskIds: string[]) => {
+    (taskIds: string[], isAll: boolean = false) => {
       const today = getToday();
       setTasks((prev) => {
         if (typeof pendo !== "undefined") {
@@ -101,7 +101,7 @@ export function useTasks() {
           pendo.track("tasks_carried_forward", {
             taskIds: taskIds.join(","),
             taskCount: taskIds.length,
-            isAll: false,
+            isAll,
             taskPriorities: carried.map((t) => t.priority).join(","),
           });
         }

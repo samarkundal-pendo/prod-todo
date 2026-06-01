@@ -73,6 +73,19 @@ export default function Home() {
             newIndex: laneTasks.length,
             date: draggedTask.date,
           });
+        } else if (draggedTask.priority === targetPriority && typeof pendo !== "undefined") {
+          const oldIndex = laneTasks.findIndex((t) => t.id === draggedTaskId);
+          const newIndex = laneTasks.length - 1;
+          if (oldIndex !== newIndex) {
+            pendo.track("task_reordered", {
+              taskId: draggedTaskId,
+              title: draggedTask.title,
+              priority: targetPriority,
+              oldIndex,
+              newIndex,
+              date: draggedTask.date,
+            });
+          }
         }
         moveTask(draggedTaskId, targetPriority, laneTasks.length);
       } else {
@@ -92,6 +105,22 @@ export default function Home() {
             newIndex: overIndex >= 0 ? overIndex : laneTasks.length,
             date: draggedTask.date,
           });
+        } else if (draggedTask.priority === targetPriority && typeof pendo !== "undefined") {
+          const fullLaneTasks = todayTasks
+            .filter((t) => t.priority === targetPriority && !t.completed)
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+          const oldIndex = fullLaneTasks.findIndex((t) => t.id === draggedTaskId);
+          const newIndex = overIndex >= 0 ? overIndex : laneTasks.length;
+          if (oldIndex !== newIndex) {
+            pendo.track("task_reordered", {
+              taskId: draggedTaskId,
+              title: draggedTask.title,
+              priority: targetPriority,
+              oldIndex,
+              newIndex,
+              date: draggedTask.date,
+            });
+          }
         }
         moveTask(draggedTaskId, targetPriority, overIndex >= 0 ? overIndex : laneTasks.length);
       }
