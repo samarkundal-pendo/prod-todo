@@ -39,15 +39,6 @@ export function QuickAdd({ onAdd }: QuickAddProps) {
     const trimmed = title.trim();
     if (!trimmed) return;
     onAdd(trimmed, priority);
-
-    if (typeof pendo !== "undefined") {
-      pendo.track("task_created", {
-        title: trimmed,
-        priority,
-        date: new Date().toISOString(),
-      });
-    }
-
     setTitle("");
     setPriority("must");
     setIsOpen(false);
