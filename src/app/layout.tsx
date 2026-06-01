@@ -31,7 +31,9 @@ export default function RootLayout({
 
 pendo.initialize({
   visitor: {
-    id: ''
+    id: '',
+    name: '',
+    email: ''
   }
 });
         `}</Script>
