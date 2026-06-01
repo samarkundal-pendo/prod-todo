@@ -4,7 +4,7 @@ import { Task, PRIORITY_LABELS } from "@/lib/types";
 
 interface CarryForwardProps {
   tasks: Task[];
-  onCarryForward: (taskIds: string[]) => void;
+  onCarryForward: (taskIds: string[], isAll?: boolean) => void;
   onDismiss: (id: string) => void;
   onDismissAll: () => void;
 }
@@ -31,7 +31,7 @@ export function CarryForward({ tasks, onCarryForward, onDismiss, onDismissAll }:
             Dismiss all
           </button>
           <button
-            onClick={() => onCarryForward(tasks.map((t) => t.id))}
+            onClick={() => onCarryForward(tasks.map((t) => t.id), true)}
             className="rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
           >
             Move all to today
