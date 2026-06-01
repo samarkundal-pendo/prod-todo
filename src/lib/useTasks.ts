@@ -40,31 +40,8 @@ export function useTasks() {
   );
 
   const toggleTask = useCallback((id: string) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      if (task && typeof pendo !== "undefined") {
-        if (!task.completed) {
-          const completedAt = new Date().toISOString();
-          const createdTime = new Date(task.createdAt).getTime();
-          const timeToComplete = Date.now() - createdTime;
-          pendo.track("task_completed", {
-            taskId: task.id,
-            title: task.title,
-            priority: task.priority,
-            date: task.date,
-            completedAt,
-            timeToComplete,
-          });
-        } else {
-          pendo.track("task_uncompleted", {
-            taskId: task.id,
-            title: task.title,
-            priority: task.priority,
-            date: task.date,
-          });
-        }
-      }
-      return prev.map((t) =>
+    setTasks((prev) =>
+      prev.map((t) =>
         t.id === id
           ? {
               ...t,
@@ -72,79 +49,38 @@ export function useTasks() {
               completedAt: !t.completed ? new Date().toISOString() : undefined,
             }
           : t
-      );
-    });
+      )
+    );
   }, []);
 
   const deleteTask = useCallback((id: string) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      if (task && typeof pendo !== "undefined") {
-        pendo.track("task_deleted", {
-          taskId: task.id,
-          title: task.title,
-          priority: task.priority,
-          completed: task.completed,
-          date: task.date,
-        });
-      }
-      return prev.filter((t) => t.id !== id);
-    });
+    setTasks((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
   const carryForward = useCallback(
     (taskIds: string[]) => {
       const today = getToday();
-      setTasks((prev) => {
-        if (typeof pendo !== "undefined") {
-          const carried = prev.filter((t) => taskIds.includes(t.id));
-          pendo.track("tasks_carried_forward", {
-            taskIds: taskIds.join(","),
-            taskCount: taskIds.length,
-            isAll: false,
-            taskPriorities: carried.map((t) => t.priority).join(","),
-          });
-        }
-        return prev.map((t) =>
+      setTasks((prev) =>
+        prev.map((t) =>
           taskIds.includes(t.id) ? { ...t, date: today } : t
-        );
-      });
+        )
+      );
     },
     []
   );
 
   const dismissTask = useCallback((id: string) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      if (task && typeof pendo !== "undefined") {
-        pendo.track("task_dismissed", {
-          taskId: task.id,
-          title: task.title,
-          priority: task.priority,
-          originalDate: task.date,
-          dismissedAt: new Date().toISOString(),
-        });
-      }
-      return prev.map((t) =>
+    setTasks((prev) =>
+      prev.map((t) =>
         t.id === id ? { ...t, completed: true, completedAt: new Date().toISOString() } : t
-      );
-    });
+      )
+    );
   }, []);
 
   const updateTask = useCallback((id: string, updates: Partial<Pick<Task, "title" | "priority">>) => {
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      if (task && typeof pendo !== "undefined") {
-        pendo.track("task_edited", {
-          taskId: task.id,
-          updatedFields: Object.keys(updates).join(","),
-          newTitle: updates.title ?? task.title,
-          newPriority: updates.priority ?? task.priority,
-          previousPriority: task.priority,
-        });
-      }
-      return prev.map((t) => (t.id === id ? { ...t, ...updates } : t));
-    });
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
+    );
   }, []);
 
   const moveTask = useCallback(

@@ -64,16 +64,6 @@ export default function Home() {
         const laneTasks = todayTasks
           .filter((t) => t.priority === targetPriority && !t.completed)
           .sort((a, b) => a.sortOrder - b.sortOrder);
-        if (draggedTask.priority !== targetPriority && typeof pendo !== "undefined") {
-          pendo.track("task_priority_changed", {
-            taskId: draggedTaskId,
-            title: draggedTask.title,
-            previousPriority: draggedTask.priority,
-            newPriority: targetPriority,
-            newIndex: laneTasks.length,
-            date: draggedTask.date,
-          });
-        }
         moveTask(draggedTaskId, targetPriority, laneTasks.length);
       } else {
         const overTask = tasks.find((t) => t.id === overId);
@@ -83,16 +73,6 @@ export default function Home() {
           .filter((t) => t.priority === targetPriority && !t.completed && t.id !== draggedTaskId)
           .sort((a, b) => a.sortOrder - b.sortOrder);
         const overIndex = laneTasks.findIndex((t) => t.id === overId);
-        if (draggedTask.priority !== targetPriority && typeof pendo !== "undefined") {
-          pendo.track("task_priority_changed", {
-            taskId: draggedTaskId,
-            title: draggedTask.title,
-            previousPriority: draggedTask.priority,
-            newPriority: targetPriority,
-            newIndex: overIndex >= 0 ? overIndex : laneTasks.length,
-            date: draggedTask.date,
-          });
-        }
         moveTask(draggedTaskId, targetPriority, overIndex >= 0 ? overIndex : laneTasks.length);
       }
     },
@@ -155,16 +135,7 @@ export default function Home() {
               tasks={pastTasks}
               onCarryForward={carryForward}
               onDismiss={dismissTask}
-              onDismissAll={() => {
-                if (typeof pendo !== "undefined") {
-                  pendo.track("tasks_bulk_dismissed", {
-                    taskCount: pastTasks.length,
-                    taskIds: pastTasks.map((t) => t.id).join(","),
-                    taskPriorities: pastTasks.map((t) => t.priority).join(","),
-                  });
-                }
-                pastTasks.forEach((t) => dismissTask(t.id));
-              }}
+              onDismissAll={() => pastTasks.forEach((t) => dismissTask(t.id))}
             />
 
             <QuickAdd onAdd={addTask} />
