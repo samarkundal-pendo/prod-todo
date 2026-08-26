@@ -9,11 +9,20 @@ interface TaskItemProps {
   task: Task;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onUpdate: (id: string, updates: Partial<Pick<Task, "title" | "priority">>) => void;
+  onUpdate: (
+    id: string,
+    updates: Partial<Pick<Task, "title" | "priority">>,
+  ) => void;
   draggable?: boolean;
 }
 
-export function TaskItem({ task, onToggle, onDelete, onUpdate, draggable = false }: TaskItemProps) {
+export function TaskItem({
+  task,
+  onToggle,
+  onDelete,
+  onUpdate,
+  draggable = false,
+}: TaskItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(task.title);
 
@@ -38,6 +47,10 @@ export function TaskItem({ task, onToggle, onDelete, onUpdate, draggable = false
     const trimmed = editTitle.trim();
     if (trimmed && trimmed !== task.title) {
       onUpdate(task.id, { title: trimmed });
+      window.pendo?.track("task_edited", {
+        priority: task.priority,
+        date: task.date,
+      });
     }
     setIsEditing(false);
   }
@@ -78,7 +91,13 @@ export function TaskItem({ task, onToggle, onDelete, onUpdate, draggable = false
       >
         {task.completed && (
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-            <path d="M2 5L4 7L8 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M2 5L4 7L8 3"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         )}
       </button>
@@ -122,7 +141,12 @@ export function TaskItem({ task, onToggle, onDelete, onUpdate, draggable = false
         title="Delete"
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M4 4L10 10M10 4L4 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M4 4L10 10M10 4L4 10"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
     </div>
