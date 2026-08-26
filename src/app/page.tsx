@@ -12,7 +12,11 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useTasks } from "@/lib/useTasks";
-import { getToday, getTasksForDate, getUnfinishedPastTasks } from "@/lib/storage";
+import {
+  getToday,
+  getTasksForDate,
+  getUnfinishedPastTasks,
+} from "@/lib/storage";
 import { PRIORITY_ORDER, Priority, type Task } from "@/lib/types";
 import { QuickAdd } from "@/components/QuickAdd";
 import { PriorityLane } from "@/components/PriorityLane";
@@ -23,8 +27,17 @@ import { WeeklyReview } from "@/components/WeeklyReview";
 type View = "today" | "week";
 
 export default function Home() {
-  const { tasks, loaded, addTask, toggleTask, deleteTask, carryForward, dismissTask, updateTask, moveTask } =
-    useTasks();
+  const {
+    tasks,
+    loaded,
+    addTask,
+    toggleTask,
+    deleteTask,
+    carryForward,
+    dismissTask,
+    updateTask,
+    moveTask,
+  } = useTasks();
   const [view, setView] = useState<View>("today");
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const today = getToday();
@@ -35,7 +48,7 @@ export default function Home() {
   const doneTodayCount = todayTasks.filter((t) => t.completed).length;
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
   const handleDragStart = useCallback(
@@ -43,7 +56,7 @@ export default function Home() {
       const task = tasks.find((t) => t.id === event.active.id);
       if (task) setActiveTask(task);
     },
-    [tasks]
+    [tasks],
   );
 
   const handleDragEnd = useCallback(
@@ -58,9 +71,10 @@ export default function Home() {
 
       const overId = over.id as string;
       const isPriorityLane = PRIORITY_ORDER.includes(overId as Priority);
+      let targetPriority: Priority;
 
       if (isPriorityLane) {
-        const targetPriority = overId as Priority;
+        targetPriority = overId as Priority;
         const laneTasks = todayTasks
           .filter((t) => t.priority === targetPriority && !t.completed)
           .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -68,15 +82,32 @@ export default function Home() {
       } else {
         const overTask = tasks.find((t) => t.id === overId);
         if (!overTask) return;
-        const targetPriority = overTask.priority;
+        targetPriority = overTask.priority;
         const laneTasks = todayTasks
-          .filter((t) => t.priority === targetPriority && !t.completed && t.id !== draggedTaskId)
+          .filter(
+            (t) =>
+              t.priority === targetPriority &&
+              !t.completed &&
+              t.id !== draggedTaskId,
+          )
           .sort((a, b) => a.sortOrder - b.sortOrder);
         const overIndex = laneTasks.findIndex((t) => t.id === overId);
-        moveTask(draggedTaskId, targetPriority, overIndex >= 0 ? overIndex : laneTasks.length);
+        moveTask(
+          draggedTaskId,
+          targetPriority,
+          overIndex >= 0 ? overIndex : laneTasks.length,
+        );
+      }
+
+      if (draggedTask.priority !== targetPriority) {
+        window.pendo?.track("task_reprioritized", {
+          previous_priority: draggedTask.priority,
+          new_priority: targetPriority,
+          date: draggedTask.date,
+        });
       }
     },
-    [tasks, todayTasks, moveTask]
+    [tasks, todayTasks, moveTask],
   );
 
   if (!loaded) {
@@ -135,7 +166,15 @@ export default function Home() {
               tasks={pastTasks}
               onCarryForward={carryForward}
               onDismiss={dismissTask}
-              onDismissAll={() => pastTasks.forEach((t) => dismissTask(t.id))}
+              onDismissAll={() => {
+                window.pendo?.track("all_tasks_dismissed", {
+                  task_count: pastTasks.length,
+                  priorities: [...new Set(pastTasks.map((t) => t.priority))]
+                    .sort()
+                    .join(","),
+                });
+                pastTasks.forEach((t) => dismissTask(t.id));
+              }}
             />
 
             <QuickAdd onAdd={addTask} />
@@ -149,7 +188,11 @@ export default function Home() {
                   No tasks for today
                 </p>
                 <p className="mt-1 text-xs text-zinc-300 dark:text-zinc-600">
-                  Press <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">N</kbd> to add one
+                  Press{" "}
+                  <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">
+                    N
+                  </kbd>{" "}
+                  to add one
                 </p>
               </div>
             ) : (

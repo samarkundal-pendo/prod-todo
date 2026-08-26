@@ -39,6 +39,11 @@ export function QuickAdd({ onAdd }: QuickAddProps) {
     const trimmed = title.trim();
     if (!trimmed) return;
     onAdd(trimmed, priority);
+    window.pendo?.track("task_created", {
+      priority,
+      date: new Date().toISOString().split("T")[0],
+      title_length: trimmed.length,
+    });
     setTitle("");
     setPriority("must");
     setIsOpen(false);
@@ -59,7 +64,10 @@ export function QuickAdd({ onAdd }: QuickAddProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+    >
       <input
         ref={inputRef}
         type="text"
@@ -81,8 +89,8 @@ export function QuickAdd({ onAdd }: QuickAddProps) {
                   ? p === "must"
                     ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                     : p === "should"
-                    ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                    : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                      ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                      : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
                   : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
             >
