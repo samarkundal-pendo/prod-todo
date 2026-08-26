@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -12,7 +12,11 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useTasks } from "@/lib/useTasks";
-import { getToday, getTasksForDate, getUnfinishedPastTasks } from "@/lib/storage";
+import {
+  getToday,
+  getTasksForDate,
+  getUnfinishedPastTasks,
+} from "@/lib/storage";
 import { PRIORITY_ORDER, Priority, type Task } from "@/lib/types";
 import { QuickAdd } from "@/components/QuickAdd";
 import { PriorityLane } from "@/components/PriorityLane";
@@ -23,19 +27,36 @@ import { WeeklyReview } from "@/components/WeeklyReview";
 type View = "today" | "week";
 
 export default function Home() {
-  const { tasks, loaded, addTask, toggleTask, deleteTask, carryForward, dismissTask, updateTask, moveTask } =
-    useTasks();
+  const {
+    tasks,
+    loaded,
+    addTask,
+    toggleTask,
+    deleteTask,
+    carryForward,
+    dismissTask,
+    updateTask,
+    moveTask,
+  } = useTasks();
   const [view, setView] = useState<View>("today");
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const today = getToday();
   const todayTasks = getTasksForDate(tasks, today);
   const pastTasks = getUnfinishedPastTasks(tasks, today);
 
+  useEffect(() => {
+    pendo.initialize({
+      visitor: {
+        id: "",
+      },
+    });
+  }, []);
+
   const activeTodayCount = todayTasks.filter((t) => !t.completed).length;
   const doneTodayCount = todayTasks.filter((t) => t.completed).length;
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
   const handleDragStart = useCallback(
@@ -43,7 +64,7 @@ export default function Home() {
       const task = tasks.find((t) => t.id === event.active.id);
       if (task) setActiveTask(task);
     },
-    [tasks]
+    [tasks],
   );
 
   const handleDragEnd = useCallback(
@@ -70,13 +91,22 @@ export default function Home() {
         if (!overTask) return;
         const targetPriority = overTask.priority;
         const laneTasks = todayTasks
-          .filter((t) => t.priority === targetPriority && !t.completed && t.id !== draggedTaskId)
+          .filter(
+            (t) =>
+              t.priority === targetPriority &&
+              !t.completed &&
+              t.id !== draggedTaskId,
+          )
           .sort((a, b) => a.sortOrder - b.sortOrder);
         const overIndex = laneTasks.findIndex((t) => t.id === overId);
-        moveTask(draggedTaskId, targetPriority, overIndex >= 0 ? overIndex : laneTasks.length);
+        moveTask(
+          draggedTaskId,
+          targetPriority,
+          overIndex >= 0 ? overIndex : laneTasks.length,
+        );
       }
     },
-    [tasks, todayTasks, moveTask]
+    [tasks, todayTasks, moveTask],
   );
 
   if (!loaded) {
@@ -149,7 +179,11 @@ export default function Home() {
                   No tasks for today
                 </p>
                 <p className="mt-1 text-xs text-zinc-300 dark:text-zinc-600">
-                  Press <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">N</kbd> to add one
+                  Press{" "}
+                  <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">
+                    N
+                  </kbd>{" "}
+                  to add one
                 </p>
               </div>
             ) : (
